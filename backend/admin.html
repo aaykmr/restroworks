@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restroworks Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            color: #1a202c;
+        }
+        
+        .header {
+            background: #2d3748;
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .card h3 {
+            color: #2d3748;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+        
+        .btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.25rem;
+        }
+        
+        .btn:hover {
+            background: #3182ce;
+        }
+        
+        .btn-secondary {
+            background: #718096;
+        }
+        
+        .btn-secondary:hover {
+            background: #4a5568;
+        }
+        
+        .status {
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            margin: 1rem 0;
+        }
+        
+        .status.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+        
+        .status.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #feb2b2;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .data-table th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #718096;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #4a5568;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 Restroworks Admin Panel</h1>
+    </div>
+    
+    <div class="container">
+        <div id="status"></div>
+        
+        <div class="grid">
+            <div class="card">
+                <h3>📊 System Status</h3>
+                <div id="system-status">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>📄 Pages Management</h3>
+                <p>Manage your website pages and content.</p>
+                <a href="#" class="btn" onclick="loadPages()">View Pages</a>
+                <a href="#" class="btn btn-secondary" onclick="showCreatePageForm()">Create Page</a>
+            </div>
+            
+            <div class="card">
+                <h3>📧 Contact Submissions</h3>
+                <p>View and manage contact form submissions.</p>
+                <a href="#" class="btn" onclick="loadContactSubmissions()">View Submissions</a>
+            </div>
+            
+            <div class="card">
+                <h3>🎯 Hero Content</h3>
+                <p>Manage hero sections and call-to-action content.</p>
+                <a href="#" class="btn" onclick="loadHeroContent()">View Hero</a>
+            </div>
+        </div>
+        
+        <div id="content-area"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3001/api';
+        
+        // Show status message
+        function showStatus(message, type = 'success') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        // Load system status
+        async function loadSystemStatus() {
+            try {
+                const response = await fetch(`${API_BASE.replace('/api', '')}/health`);
+                const data = await response.json();
+                
+                const statusDiv = document.getElementById('system-status');
+                statusDiv.innerHTML = `
+                    <div class="status success">
+                        ✅ Server: ${data.status}<br>
+                        🗄️ Database: ${data.database}<br>
+                        ⏰ Last Check: ${new Date(data.timestamp).toLocaleString()}
+                    </div>
+                `;
+            } catch (error) {
+                const statusDiv = document.getElementById('system-status');
+                statusDiv.innerHTML = `
+                    <div class="status error">
+                        ❌ Server Error: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        // Load pages
+        async function loadPages() {
+            try {
+                const response = await fetch(`${API_BASE}/pages`);
+                const pages = await response.json();
+                
+                const contentArea = document.getElementById('content-area');
+                contentArea.innerHTML = `
+                    <div class="card">
+                        <h3>📄 All Pages</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Slug</th>
+                                    <th>Updated</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${pages.map(page => `
+                                    <tr>
+                                        <td>${page.title}</td>
+                                        <td>${page.slug}</td>
+                                        <td>${new Date(page.updatedAt).toLocaleDateString()}</td>
+                                        <td>
+                                            <button class="btn btn-secondary" onclick="viewPage('${page._id}')">View</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                showStatus('Pages loaded successfully');
+            } catch (error) {
+                showStatus(`Error loading pages: ${error.message}`, 'error');
+            }
+        }
+        
+        // Load contact submissions
+        async function loadContactSubmissions() {
+            try {
+                const response = await fetch(`${API_BASE}/contact-submissions`);
+                const submissions = await response.json();
+                
+                const contentArea = document.getElementById('content-area');
+                contentArea.innerHTML = `
+                    <div class="card">
+                        <h3>📧 Contact Submissions</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Subject</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${submissions.map(submission => `
+                                    <tr>
+                                        <td>${submission.name}</td>
+                                        <td>${submission.email}</td>
+                                        <td>${submission.subject}</td>
+                                        <td>
+                                            <span class="status ${submission.status === 'new' ? 'success' : 'error'}">
+                                                ${submission.status}
+                                            </span>
+                                        </td>
+                                        <td>${new Date(submission.createdAt).toLocaleDateString()}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                showStatus('Contact submissions loaded successfully');
+            } catch (error) {
+                showStatus(`Error loading submissions: ${error.message}`, 'error');
+            }
+        }
+        
+        // Load hero content
+        async function loadHeroContent() {
+            try {
+                const response = await fetch(`${API_BASE}/pages/home`);
+                const page = await response.json();
+                
+                const contentArea = document.getElementById('content-area');
+                contentArea.innerHTML = `
+                    <div class="card">
+                        <h3>🎯 Homepage Content</h3>
+                        <div style="margin: 1rem 0;">
+                            <strong>Title:</strong> ${page.title}<br>
+                            <strong>Slug:</strong> ${page.slug}<br>
+                            <strong>Meta Title:</strong> ${page.meta?.title || 'Not set'}<br>
+                            <strong>Meta Description:</strong> ${page.meta?.description || 'Not set'}
+                        </div>
+                        <h4>Content Sections:</h4>
+                        <ul style="margin: 1rem 0; padding-left: 2rem;">
+                            <li>Hero Section: ${page.content?.[0]?.hero ? '✅ Present' : '❌ Missing'}</li>
+                            <li>Features: ${page.content?.[0]?.features?.length || 0} items</li>
+                            <li>Testimonials: ${page.content?.[0]?.testimonials?.length || 0} items</li>
+                            <li>CTA Section: ${page.content?.[0]?.cta ? '✅ Present' : '❌ Missing'}</li>
+                        </ul>
+                    </div>
+                `;
+                showStatus('Hero content loaded successfully');
+            } catch (error) {
+                showStatus(`Error loading hero content: ${error.message}`, 'error');
+            }
+        }
+        
+        // Show create page form
+        function showCreatePageForm() {
+            const contentArea = document.getElementById('content-area');
+            contentArea.innerHTML = `
+                <div class="card">
+                    <h3>📄 Create New Page</h3>
+                    <form onsubmit="createPage(event)">
+                        <div class="form-group">
+                            <label for="title">Page Title</label>
+                            <input type="text" id="title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="slug">Page Slug</label>
+                            <input type="text" id="slug" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="metaTitle">Meta Title</label>
+                            <input type="text" id="metaTitle">
+                        </div>
+                        <div class="form-group">
+                            <label for="metaDescription">Meta Description</label>
+                            <textarea id="metaDescription"></textarea>
+                        </div>
+                        <button type="submit" class="btn">Create Page</button>
+                    </form>
+                </div>
+            `;
+        }
+        
+        // Create page
+        async function createPage(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            
+            try {
+                const response = await fetch(`${API_BASE}/pages`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        title: document.getElementById('title').value,
+                        slug: document.getElementById('slug').value,
+                        meta: {
+                            title: document.getElementById('metaTitle').value,
+                            description: document.getElementById('metaDescription').value
+                        }
+                    })
+                });
+                
+                if (response.ok) {
+                    showStatus('Page created successfully!');
+                    loadPages();
+                } else {
+                    throw new Error('Failed to create page');
+                }
+            } catch (error) {
+                showStatus(`Error creating page: ${error.message}`, 'error');
+            }
+        }
+        
+        // View specific page
+        function viewPage(pageId) {
+            showStatus(`Viewing page ${pageId} - Feature coming soon!`);
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSystemStatus();
+        });
+    </script>
+</body>
+</html>
