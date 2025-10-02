@@ -2,15 +2,133 @@
 
 A high-performance, SEO-optimized, multi-language website prototype built with Next.js 14+ and PayloadCMS.
 
+## ⚡ Quick Start
+
+### Prerequisites
+- **Node.js 22.16.0** (use `.nvmrc` file)
+- **MongoDB Atlas** account (or local MongoDB)
+- **Git**
+
+### 🚀 One-Command Setup
+
+```bash
+# 1. Clone the repository
+git clone <repository-url>
+cd restroworks
+
+# 2. Run the automated setup script
+chmod +x setup.sh
+./setup.sh
+
+# 3. Configure environment variables
+cp backend/env.example backend/.env
+# Edit backend/.env with your MongoDB connection string
+
+# 4. Start development servers
+./start-dev.sh
+```
+
+### 📋 Manual Setup (Alternative)
+
+```bash
+# 1. Install dependencies
+npm install
+cd backend && npm install
+cd ../frontend && npm install
+
+# 2. Set up environment variables
+cp backend/env.example backend/.env
+# Edit backend/.env with your MongoDB Atlas connection string
+
+# 3. Start backend server
+cd backend
+node payload-server.js
+
+# 4. Start frontend (in new terminal)
+cd frontend
+npm run dev
+```
+
+### 🌐 Access Your Application
+
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:3001
+- **Admin Panel**: http://localhost:3001/admin
+- **Health Check**: http://localhost:3001/health
+
+### 🔧 Environment Configuration
+
+**Backend `.env` file:**
+```env
+DATABASE_URI=mongodb+srv://username:password@cluster.mongodb.net/database
+PAYLOAD_SECRET=your-secret-key-here
+PORT=3001
+NODE_ENV=development
+FRONTEND_URL=http://localhost:3000
+```
+
+**Frontend `.env.local` file (optional):**
+```env
+NEXT_PUBLIC_BASE_URL=http://localhost:3000
+PAYLOAD_URL=http://localhost:3001
+```
+
+### 🛠️ Troubleshooting
+
+**Common Issues:**
+
+1. **Port 3001 already in use:**
+   ```bash
+   # Kill existing processes
+   pkill -f payload-server.js
+   # Or use a different port
+   PORT=3002 node payload-server.js
+   ```
+
+2. **MongoDB connection failed:**
+   - Check your connection string in `backend/.env`
+   - Ensure MongoDB Atlas IP whitelist includes your IP
+   - URL-encode special characters in password (e.g., `@` becomes `%40`)
+
+3. **Node.js version mismatch:**
+   ```bash
+   # Use the correct Node.js version
+   nvm use
+   # Or install Node.js 22.16.0
+   nvm install 22.16.0
+   ```
+
+4. **Dependencies installation failed:**
+   ```bash
+   # Clear cache and reinstall
+   rm -rf node_modules package-lock.json
+   npm install
+   ```
+
+5. **Frontend build errors:**
+   ```bash
+   # Clear Next.js cache
+   rm -rf frontend/.next
+   cd frontend && npm run build
+   ```
+
+**Getting Help:**
+- Check the logs: `pm2 logs` (if using PM2)
+- Verify environment variables are set correctly
+- Ensure all services are running on correct ports
+
+---
+
 ## 🚀 Features
 
 - **Modern Tech Stack**: Next.js 14+ with App Router, PayloadCMS, MongoDB, TailwindCSS
-- **Multi-language Support**: English and Spanish with dynamic language switching
+- **Multi-language Support**: English and Hindi with dynamic language switching
 - **SEO Optimized**: Automatic sitemap, robots.txt, meta tags, and structured data
 - **Responsive Design**: Mobile-first approach with TailwindCSS
 - **CMS Integration**: Modular content blocks (Hero, Features, Testimonials, CTA)
 - **Contact Form**: Integrated with PayloadCMS for form submissions
 - **Performance**: Optimized images, lazy loading, and modern React patterns
+- **Static Generation**: SSG support for better performance and SEO
 
 ## 📁 Project Structure
 
